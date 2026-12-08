@@ -7,7 +7,7 @@ class Game()
     bool hasWinner = false;
     AI ai = new();
 
-    public void StartGame(int gameMode)
+    public void StartGame(int gameMode, int difficulty = 1, int difficulty2 = 1)
     {
         GameBoardInitializing();
         while (true)
@@ -22,14 +22,21 @@ class Game()
                     }
                     else
                     {
-                        ComputerMove();
+                        ComputerMove(difficulty);
                     }
                     break;
                 case 2:
                     PlayerInput(character);
                     break;
                 case 3:
-                    ComputerMove();
+                    if(character == 'X')
+                    {
+                        ComputerMove(difficulty);
+                    }
+                    else
+                    {
+                        ComputerMove(difficulty2);
+                    }
                     break;
                 default:
                     Console.WriteLine("Falscher Spielmodus ausgewählt!");
@@ -52,11 +59,11 @@ class Game()
         }
     }
 
-    private void ComputerMove()
+    private void ComputerMove(int difficulty)
     {
         while(true)
         {
-            var (x, y) = ai.AIMove();
+            var (x, y) = ai.AIMove(board, character, difficulty);
             if(PlayerMove(x, y, character))
             {
                 break;
