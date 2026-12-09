@@ -5,11 +5,22 @@ class Menu
     public void ShowMenu()
     {
         Console.WriteLine("Willkommen zum Spiel Tic Tac Toe!");
-        Console.WriteLine("Du hast die Wahl zwischen 3 Spielmodi. Bitte wähle nun einen davon aus!");
+        Console.WriteLine("Wähle zunächst die Spielfeldgröße aus. Sie muss mindestestens 3 beragen.");
 
         while (true)
         {
-            Game game = new();
+            Console.WriteLine("Wie groß soll das Spielfeld sein?");
+            if(int.TryParse(Console.ReadLine(), out int gameBoardSize) && gameBoardSize >= 3)
+            {
+                Console.WriteLine("Du hast die Wahl zwischen 3 Spielmodi. Bitte wähle nun einen davon aus!");
+            }
+            else
+            {
+                Console.WriteLine("Ungültige Spielfeldgröße! Bitte gib eine Zahl ab 3 ein.");
+                continue;
+            }
+            Game game = new(gameBoardSize);
+            
             Console.WriteLine("1 - Spieler vs KI");
             Console.WriteLine("2 - 2 Spieler");
             Console.WriteLine("3 - KI vs KI");

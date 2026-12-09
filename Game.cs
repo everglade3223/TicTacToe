@@ -1,8 +1,8 @@
 namespace TicTacToe;
 
-class Game()
+class Game(int boardSize)
 {
-    char[,] board = new char[3, 3];
+    char[,] board = new char[boardSize, boardSize];
     char character = 'X';
     bool hasWinner = false;
     AI ai = new();
@@ -91,16 +91,25 @@ class Game()
                 for (int j = 0; j < board.GetLength(1); j++)
                 {
                     Console.Write($" {board[i, j]} ");
-                    if(j != 2)
+                    if(j != boardSize - 1)
                     {
                         Console.Write('|');
                     }
                 }
                 Console.WriteLine();
-                if (i != 2)
+                if (i != boardSize - 1)
                 {
-                    Console.WriteLine("---+---+---");
+                    for(int k = 0; k < board.GetLength(1); k++)
+                    {
+                        Console.Write("---");
+                        if(k != boardSize - 1)
+                        {
+                            Console.Write("+");
+                        }
+                    }
+                    Console.WriteLine();
                 }
+                
         }
     }
 
@@ -156,23 +165,40 @@ class Game()
     {
         for (int i = 0; i < board.GetLength(0); i++)
         {
-            if (board[i, 0] == character && board[i, 1] == character && board[i, 2] == character)
+            int countHorizontal = 0;
+            int countVertical = 0;
+
+            for(int j = 0; j < board.GetLength(1); j++)
             {
-                hasWinner = true;
-                return true;
+                if (board[i, j] == character)
+                {
+                    countHorizontal++;
+                }
+                if(board[j, i] == character)
+                {
+                    countVertical++;
+                }
             }
-            else if (board[0, i] == character && board[1, i] == character && board[2, i] == character)
+            if(countHorizontal == boardSize || countVertical == boardSize)
             {
                 hasWinner = true;
                 return true;
             }
         }
-        if(board[0, 0] == character && board[1, 1] == character && board[2, 2] == character)
+        int countDiagonalLefttoRight = 0;
+        int countDiagonalRighttoLeft = 0;
+        for (int i = 0; i < board.GetLength(1); i++)
         {
-            hasWinner = true;
-            return true;
+            if(board[i, i] == character)
+            {
+                countDiagonalLefttoRight++;
+            }
+            if(board[i, boardSize - 1 - i] == character)
+            {
+                countDiagonalRighttoLeft++;
+            }
         }
-        else if(board[2, 0] == character && board[1, 1] == character && board[0, 2] == character)
+        if(countDiagonalLefttoRight == boardSize || countDiagonalRighttoLeft == boardSize)
         {
             hasWinner = true;
             return true;
