@@ -1,15 +1,30 @@
+using System.Text;
+using System.Text.Json;
+
 namespace TicTacToe;
 
-class Game(int boardSize, char player1symbol, char player2symbol)
+class Game
 {
-    char[,] board = new char[boardSize, boardSize];
-    char character = player1symbol;
-    bool hasWinner = false;
-    AI ai = new();
-
-    public void StartGame(int gameMode, int difficulty = 1, int difficulty2 = 1)
+    private readonly char player1symbol;
+    private readonly char player2symbol;
+    private readonly char[,] board;
+    private char character;
+    private bool hasWinner = false;
+    private readonly AI ai = new();
+    public Game(int boardSize, char player1symbol, char player2symbol)
     {
-        GameBoardInitializing();
+        this.player1symbol = player1symbol;
+        this.player2symbol = player2symbol;
+        character = player1symbol;
+        board = new char[boardSize, boardSize];
+    }
+    public void StartGame(int gameMode, bool newGame, int difficulty = 1, int difficulty2 = 1)
+    {
+        if (newGame)
+        {
+            GameBoardInitializing();    
+        }
+        
         while (true)
         {
             BoardOutput();
@@ -18,7 +33,11 @@ class Game(int boardSize, char player1symbol, char player2symbol)
                 case 1:
                     if(character == player1symbol)
                     {
-                        PlayerInput(character);
+                        if(!PlayerInput(character))
+                        {
+                            SaveGame(gameMode, difficulty, difficulty2);
+                            return;
+                        }
                     }
                     else
                     {
@@ -26,7 +45,11 @@ class Game(int boardSize, char player1symbol, char player2symbol)
                     }
                     break;
                 case 2:
-                    PlayerInput(character);
+                    if(!PlayerInput(character))
+                    {
+                        SaveGame(gameMode, difficulty, difficulty2);
+                        return;
+                    }
                     break;
                 case 3:
                     if(character == player1symbol)
@@ -53,9 +76,11 @@ class Game(int boardSize, char player1symbol, char player2symbol)
                 {
                     Console.WriteLine("Unentschieden! Alle Felder sind belegt.");
                 }
+                File.Delete("savegame.json");
                 break;
             }
             PlayerChange();
+            SaveGame(gameMode, difficulty, difficulty2);
         }
     }
 
@@ -91,18 +116,18 @@ class Game(int boardSize, char player1symbol, char player2symbol)
                 for (int j = 0; j < board.GetLength(1); j++)
                 {
                     Console.Write($" {board[i, j]} ");
-                    if(j != boardSize - 1)
+                    if(j != board.GetLength(1) - 1)
                     {
                         Console.Write('|');
                     }
                 }
                 Console.WriteLine();
-                if (i != boardSize - 1)
+                if (i != board.GetLength(0) - 1)
                 {
                     for(int k = 0; k < board.GetLength(1); k++)
                     {
                         Console.Write("---");
-                        if(k != boardSize - 1)
+                        if(k != board.GetLength(1) - 1)
                         {
                             Console.Write("+");
                         }
@@ -126,16 +151,21 @@ class Game(int boardSize, char player1symbol, char player2symbol)
         }
     }
 
-    private void PlayerInput(char character)
+    private bool PlayerInput(char character)
     {
         while(true)
         {
             Console.WriteLine("Bitte gib deinen nächsten Zug ein.");
-            if(int.TryParse(Console.ReadLine(), out int x) && int.TryParse(Console.ReadLine(), out int y))
+            string? quit = Console.ReadLine();
+            if(quit == "q")
+            {
+                return false;
+            }
+            if(int.TryParse(quit, out int x) && int.TryParse(Console.ReadLine(), out int y))
             {
                 if(PlayerMove(x, y, character))
                 {
-                    break;
+                    return true;
                 }
                 else
                 {
@@ -179,7 +209,7 @@ class Game(int boardSize, char player1symbol, char player2symbol)
                     countVertical++;
                 }
             }
-            if(countHorizontal == boardSize || countVertical == boardSize)
+            if(countHorizontal == board.GetLength(1) || countVertical == board.GetLength(0))
             {
                 hasWinner = true;
                 return true;
@@ -193,12 +223,12 @@ class Game(int boardSize, char player1symbol, char player2symbol)
             {
                 countDiagonalLefttoRight++;
             }
-            if(board[i, boardSize - 1 - i] == character)
+            if(board[i, board.GetLength(1) - 1 - i] == character)
             {
                 countDiagonalRighttoLeft++;
             }
         }
-        if(countDiagonalLefttoRight == boardSize || countDiagonalRighttoLeft == boardSize)
+        if(countDiagonalLefttoRight == board.GetLength(0) || countDiagonalRighttoLeft == board.GetLength(0))
         {
             hasWinner = true;
             return true;
@@ -214,5 +244,61 @@ class Game(int boardSize, char player1symbol, char player2symbol)
             }
         }
         return true;
+    }
+
+    private string[] ConvertBoard()
+    {
+        string[] convertedBoard = new string[board.GetLength(0)];
+        for (int i = 0; i < convertedBoard.GetLength(0); i++)
+        {
+            StringBuilder row = new();
+            for (int j = 0; j < board.GetLength(1); j++)
+            {
+                row.Append(board[i, j]);
+            }
+            convertedBoard[i] = row.ToString();
+        }
+        return convertedBoard;
+    }
+
+    private GameState CreateGameState(int gameMode, int difficulty, int difficulty2)
+    {
+        GameState state = new()
+        {
+            BoardSize = board.GetLength(0),
+            GameBoard = ConvertBoard(),
+            CurrentPlayer = character,
+            Player1Symbol = player1symbol,
+            Player2Symbol = player2symbol,
+            GameMode = gameMode,
+            KIDifficulty = difficulty,
+            KIDifficulty2 = difficulty2
+        };
+        return state;        
+    }
+
+    private void SaveGame(int gameMode, int difficulty, int difficulty2)
+    {
+        var savedGame = CreateGameState(gameMode, difficulty, difficulty2);
+        var json = JsonSerializer.Serialize(savedGame);
+        File.WriteAllText("savegame.json", json);
+    }
+
+    private void RestoreGameState(GameState state)
+    {
+        character = state.CurrentPlayer;
+        for (int i = 0; i < board.GetLength(0); i++)
+        {
+            for (int j = 0; j < board.GetLength(1); j++)
+            {
+                board[i, j] = state.GameBoard[i][j];
+            }
+        }
+    }
+
+    public void ContinueGame(GameState state)
+    {
+        RestoreGameState(state);
+        StartGame(state.GameMode, false, state.KIDifficulty, state.KIDifficulty2);
     }
 }

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace TicTacToe;
 
 class Menu
@@ -12,15 +14,31 @@ class Menu
             Console.WriteLine("1 - Spieler vs KI");
             Console.WriteLine("2 - 2 Spieler");
             Console.WriteLine("3 - KI vs KI");
+            Console.WriteLine("4 - Gespeichertes Spiel fortsetzen.");
             Console.WriteLine("0 - Beendet die Anwendung");
             string? auswahl = Console.ReadLine();
             if(auswahl == "0")
             {
                 return;
             }
-            if(auswahl != "1" && auswahl != "2" && auswahl != "3")
+            if(auswahl == "4")
             {
-                Console.WriteLine("Ungültige Eingabe! Bitte wähle 0, 1, 2 oder 3.");
+                GameState? state = LoadGame();
+                if(state != null)
+                {
+                    Console.WriteLine("Spielstand erfolgreich geladen.");
+                    Game gameLoaded = new(state.BoardSize, state.Player1Symbol, state.Player2Symbol);
+                    gameLoaded.ContinueGame(state);
+                }
+                else
+                {
+                    Console.WriteLine("Es konnte kein Spielstand geladen werden, da keiner existiert.");
+                }
+                continue;   
+            }
+            if(auswahl != "1" && auswahl != "2" && auswahl != "3" && auswahl != "4")
+            {
+                Console.WriteLine("Ungültige Eingabe! Bitte wähle 0, 1, 2, 3 oder 4.");
                 continue;
             }
             Console.WriteLine("Wähle zunächst die Spielfeldgröße aus. Sie muss mindestestens 3 betragen.");
@@ -52,23 +70,23 @@ class Menu
             }
     
             Game game = new(gameBoardSize, player1symbol, player2symbol);
-         
             switch (auswahl)
             {
+                
                 case "1":
                 {
                     int difficulty = SelectDifficulty();
-                    game.StartGame(1, difficulty);
+                    game.StartGame(1, true, difficulty);
                     continue;
                 }
                 case "2":
-                    game.StartGame(2);
+                    game.StartGame(2, true);
                     continue;
                 case "3":
                 {    
                     int difficulty = SelectDifficulty();
                     int difficulty2 = SelectDifficulty();
-                    game.StartGame(3, difficulty, difficulty2);
+                    game.StartGame(3, true, difficulty, difficulty2);
                     continue;
                 }
             }
@@ -90,4 +108,32 @@ class Menu
             Console.WriteLine("Ungültiger Schwierigkeitsgrad! Bitte wähle 1, 2 oder 3.");
         }
     }
+    
+        private GameState? LoadGame()
+        {
+            if (!File.Exists("savegame.json"))
+            {
+                return null;
+            }
+            try
+            {
+                var json = File.ReadAllText("savegame.json");
+                return JsonSerializer.Deserialize<GameState>(json);
+            }
+            catch(JsonException)
+            {
+                Console.WriteLine("Der gespeicherte Spielstand ist beschädigt.");
+                return null;  
+            }
+            catch (IOException)
+            {
+                Console.WriteLine("Fehler beim Lesen des Spielstands.");
+                return null;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Keine Berechtigung zum Lesen des Spielstands.");
+                return null;
+            }            
+        }
 }
