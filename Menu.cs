@@ -5,33 +5,56 @@ class Menu
     public void ShowMenu()
     {
         Console.WriteLine("Willkommen zum Spiel Tic Tac Toe!");
-        Console.WriteLine("Wähle zunächst die Spielfeldgröße aus. Sie muss mindestestens 3 beragen.");
-
+        
         while (true)
         {
+            Console.WriteLine("Du hast die Wahl zwischen 3 Spielmodi. Bitte wähle nun einen davon aus!");
+            Console.WriteLine("1 - Spieler vs KI");
+            Console.WriteLine("2 - 2 Spieler");
+            Console.WriteLine("3 - KI vs KI");
+            Console.WriteLine("0 - Beendet die Anwendung");
+            string? auswahl = Console.ReadLine();
+            if(auswahl == "0")
+            {
+                return;
+            }
+            if(auswahl != "1" && auswahl != "2" && auswahl != "3")
+            {
+                Console.WriteLine("Ungültige Eingabe! Bitte wähle 0, 1, 2 oder 3.");
+                continue;
+            }
+            Console.WriteLine("Wähle zunächst die Spielfeldgröße aus. Sie muss mindestestens 3 betragen.");
             Console.WriteLine("Wie groß soll das Spielfeld sein?");
             if(int.TryParse(Console.ReadLine(), out int gameBoardSize) && gameBoardSize >= 3)
             {
-                Console.WriteLine("Du hast die Wahl zwischen 3 Spielmodi. Bitte wähle nun einen davon aus!");
+                Console.WriteLine("Wählt bitte nun das 1. Spielersymbol aus.");
             }
             else
             {
                 Console.WriteLine("Ungültige Spielfeldgröße! Bitte gib eine Zahl ab 3 ein.");
                 continue;
             }
-            Game game = new(gameBoardSize);
             
-            Console.WriteLine("1 - Spieler vs KI");
-            Console.WriteLine("2 - 2 Spieler");
-            Console.WriteLine("3 - KI vs KI");
-            Console.WriteLine("0 - Beendet die Anwendung");
-            string? auswahl = Console.ReadLine();
-
+            char player1symbol;
+            char player2symbol;
+            while (true)
+            {
+                Console.WriteLine("Hinweis! Es darf nicht 2-mal das gleiche Symbol benutzt werden");
+                if (char.TryParse(Console.ReadLine(), out player1symbol))
+                {
+                    Console.WriteLine("Wählt bitte nun das 2. Spielersymbol aus.");
+                    if(char.TryParse(Console.ReadLine(), out player2symbol) && player1symbol != player2symbol)
+                    {
+                        break;
+                    }
+                } 
+                Console.WriteLine("Ungültige Eingabe! Bitte gib zwei unterschiedliche Symbole ein.");
+            }
+    
+            Game game = new(gameBoardSize, player1symbol, player2symbol);
+         
             switch (auswahl)
             {
-                case "0":
-                    return;
-
                 case "1":
                 {
                     int difficulty = SelectDifficulty();
@@ -48,9 +71,6 @@ class Menu
                     game.StartGame(3, difficulty, difficulty2);
                     continue;
                 }
-                default:
-                    Console.WriteLine("Ungültige Eingabe! Bitte wähle 0, 1, 2 oder 3.");
-                    continue;
             }
         }
     }

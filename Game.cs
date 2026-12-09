@@ -1,9 +1,9 @@
 namespace TicTacToe;
 
-class Game(int boardSize)
+class Game(int boardSize, char player1symbol, char player2symbol)
 {
     char[,] board = new char[boardSize, boardSize];
-    char character = 'X';
+    char character = player1symbol;
     bool hasWinner = false;
     AI ai = new();
 
@@ -16,7 +16,7 @@ class Game(int boardSize)
             switch(gameMode)
             {
                 case 1:
-                    if(character == 'X')
+                    if(character == player1symbol)
                     {
                         PlayerInput(character);
                     }
@@ -29,7 +29,7 @@ class Game(int boardSize)
                     PlayerInput(character);
                     break;
                 case 3:
-                    if(character == 'X')
+                    if(character == player1symbol)
                     {
                         ComputerMove(difficulty);
                     }
@@ -63,7 +63,7 @@ class Game(int boardSize)
     {
         while(true)
         {
-            var (x, y) = ai.AIMove(board, character, difficulty);
+            var (x, y) = ai.AIMove(board, character, difficulty, player1symbol, player2symbol);
             if(PlayerMove(x, y, character))
             {
                 break;
@@ -151,13 +151,13 @@ class Game(int boardSize)
 
     private void PlayerChange()
     {
-        if(character == 'X')
+        if(character == player1symbol)
         {
-            character = 'O';
+            character = player2symbol;
         }
         else
         {
-            character = 'X';
+            character = player1symbol;
         }
     }
 

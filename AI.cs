@@ -3,12 +3,12 @@ namespace TicTacToe;
 class AI
 {
     Random random = new();
-    public (int x, int y) AIMove(char[,] board, char character, int difficulty)
+    public (int x, int y) AIMove(char[,] board, char character, int difficulty, char player1symbol, char player2symbol)
     {
         int x;
         int y;
         (int x, int y)? winMove;
-        var opponent = character == 'X' ? 'O' : 'X';
+        var opponent = character == player1symbol ? player2symbol : player1symbol;
         
         
         switch (difficulty)
@@ -45,7 +45,7 @@ class AI
                 var opponentFork = FindFork(board, opponent);
                 if(opponentFork != null)
                 {
-                    var defenseMove = PreventOpponentFork(board, character);
+                    var defenseMove = PreventOpponentFork(board, character, opponent);
                     if (defenseMove != null)
                     {
                         return defenseMove.Value;
@@ -235,10 +235,8 @@ class AI
         return false;
     }
 
-    private (int x, int y)? PreventOpponentFork(char[,] board, char character)
+    private (int x, int y)? PreventOpponentFork(char[,] board, char character, char opponent)
     {
-        char opponent = character == 'X' ? 'O' : 'X';
-
         for (int i = 0; i < board.GetLength(0); i++)
         {
             for (int j = 0; j < board.GetLength(1); j++)
@@ -260,28 +258,4 @@ class AI
         }
         return null;
     }
-  public void TestFork4x4()
-{
-    char[,] board = new char[4, 4];
-
-    for (int i = 0; i < board.GetLength(0); i++)
-    {
-        for (int j = 0; j < board.GetLength(1); j++)
-        {
-            board[i, j] = ' ';
-        }
-    }
-
-    board[0, 0] = 'X';
-    board[0, 1] = 'X';
-    board[1, 2] = 'X';
-    board[2, 2] = 'X';
-
-    board[1, 1] = 'O';
-    board[2, 0] = 'O';
-
-    var fork = FindFork(board, 'X');
-
-    Console.WriteLine($"Gefundene Gabel: {fork}");
-}  
 }
