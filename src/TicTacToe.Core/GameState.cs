@@ -1,6 +1,6 @@
 namespace TicTacToe;
 
-class GameState
+public class GameState
 {
     public int GameMode{ get; set; }
 

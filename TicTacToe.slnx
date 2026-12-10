@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TicTacToe.Core/TicTacToe.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/TicTacToe.Console/">
+    <Project Path="src/TicTacToe.Console/TicTacToe.csproj" />
+  </Folder>
+</Solution>

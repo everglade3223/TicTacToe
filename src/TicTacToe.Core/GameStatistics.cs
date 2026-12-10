@@ -1,6 +1,6 @@
 namespace TicTacToe;
 
-class GameStatistics
+public class GameStatistics
 {
     public void RunSimulation(int difficulty, int difficulty2)
     {
@@ -19,8 +19,8 @@ class GameStatistics
                 currentDifficulty1 = difficulty2;
                 currentDifficulty2 = difficulty;
             }
-            var result = game.StartGame(3, true, currentDifficulty1, currentDifficulty2, true);
-            if(result != null)
+            var result = game.RunComputerGame(currentDifficulty1, currentDifficulty2);
+            if (result != null)
             {
                 totalMoves += result.Player1Moves + result.Player2Moves;
             }

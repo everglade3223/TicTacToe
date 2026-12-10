@@ -1,6 +1,6 @@
 namespace TicTacToe;
 
-class GameResult
+public class GameResult
 {
     public char Player1Symbol{ get; set; }
 

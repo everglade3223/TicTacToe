@@ -30,6 +30,7 @@ class Menu
                     Console.WriteLine("Spielstand erfolgreich geladen.");
                     Game gameLoaded = new(state.BoardSize, state.Player1Symbol, state.Player2Symbol);
                     gameLoaded.ContinueGame(state);
+                    PlayConsoleGame(gameLoaded, state.GameMode, state.KIDifficulty, state.KIDifficulty2);
                 }
                 else
                 {
@@ -86,18 +87,18 @@ class Menu
                 case "1":
                 {
                     int difficulty = SelectDifficulty();
-                    game.StartGame(1, true, difficulty);
+                    PlayConsoleGame(game, 1, difficulty2: difficulty);
                     continue;
                 }
                 case "2":
-                    game.StartGame(2, true);
+                    PlayConsoleGame(game, 2);
                     continue;
                 case "3":
                 {   
                     Console.WriteLine("Wähle zuerst die Schwierigkeit für KI 1 und danach für AI 2."); 
                     int difficulty = SelectDifficulty();
                     int difficulty2 = SelectDifficulty();
-                    game.StartGame(3, true, difficulty, difficulty2);
+                    PlayConsoleGame(game, 3, difficulty, difficulty2);
                     continue;
                 }
             }
@@ -215,5 +216,117 @@ class Menu
             return false;
         }
         return true;        
+    }
+    private void BoardOutput(Game game)
+    {
+        for (int i = 0; i < game.BoardSize; i++)
+        {
+            for (int j = 0; j < game.BoardSize; j++)
+            {
+                Console.Write($" {game.GetField(i, j)} ");
+                if (j != game.BoardSize - 1)
+                {
+                    Console.Write('|');
+                }
+            }
+            Console.WriteLine();
+            if (i != game.BoardSize - 1)
+            {
+                for (int k = 0; k < game.BoardSize; k++)
+                {
+                    Console.Write("---");
+                    if (k != game.BoardSize - 1)
+                    {
+                        Console.Write("+");
+                    }
+                }
+                Console.WriteLine();
+            }
+
+        }
+    }
+    private (int x, int y)? PlayerInput()
+    {
+        while (true)
+        {
+            Console.WriteLine("Bitte gib deinen nächsten Zug ein (q zum Beenden).");
+
+            string? input = Console.ReadLine();
+
+            if (input == "q")
+            {
+                return null;
+            }
+
+            if (int.TryParse(input, out int x) && int.TryParse(Console.ReadLine(), out int y))
+            {
+                return (x, y);
+            }
+
+            Console.WriteLine("Ungültige Eingabe.");
+        }
+    }
+
+    private void PlayConsoleGame(Game game, int gameMode, int difficulty = 1, int difficulty2 = 1)
+    {
+        while (!game.IsGameOver)
+        {
+            BoardOutput(game);
+
+            bool computerTurn = gameMode switch
+            {
+                1 => game.CurrentPlayer != game.Player1Symbol,
+                2 => false,
+                3 => true,
+                _ => false
+            };
+
+            bool moveSuccessful;
+
+            if (computerTurn)
+            {
+                int currentDifficulty = game.CurrentPlayer == game.Player1Symbol
+                    ? difficulty
+                    : difficulty2;
+
+                moveSuccessful = game.MakeComputerMove(currentDifficulty);
+            }
+            else
+            {
+                var move = PlayerInput();
+
+                if (move == null)
+                {
+                    game.SaveGame(gameMode, difficulty, difficulty2);
+                    Console.WriteLine("Partie gespeichert und verlassen.");
+                    return;
+                }
+
+                moveSuccessful = game.MakeMove(move.Value.x, move.Value.y);
+            }
+
+            if (!moveSuccessful)
+            {
+                Console.WriteLine("Ungültiger Spielzug.");
+                continue;
+            }
+
+            if (!game.IsGameOver)
+            {
+                game.SaveGame(gameMode, difficulty, difficulty2);
+            }
+        }
+
+        BoardOutput(game);
+
+        if (game.HasWinner)
+        {
+            Console.WriteLine($"Spieler {game.CurrentPlayer} hat gewonnen!");
+        }
+        else
+        {
+            Console.WriteLine("Unentschieden!");
+        }
+        File.Delete("savegame.json");
     }
 }
