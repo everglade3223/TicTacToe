@@ -279,9 +279,20 @@ class Game
 
     private void SaveGame(int gameMode, int difficulty, int difficulty2)
     {
-        var savedGame = CreateGameState(gameMode, difficulty, difficulty2);
-        var json = JsonSerializer.Serialize(savedGame);
-        File.WriteAllText("savegame.json", json);
+        try
+        {
+            var savedGame = CreateGameState(gameMode, difficulty, difficulty2);
+            var json = JsonSerializer.Serialize(savedGame);
+            File.WriteAllText("savegame.json", json);
+        }
+        catch (IOException)
+        {
+            Console.WriteLine("Fehler beim Speichern des Spielstands.");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Console.WriteLine("Keine Berechtigung zum Speichern des Spielstands.");
+        }
     }
 
     private void RestoreGameState(GameState state)

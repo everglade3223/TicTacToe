@@ -24,7 +24,7 @@ class Menu
             if(auswahl == "4")
             {
                 GameState? state = LoadGame();
-                if(state != null)
+                if(state != null && ValidateGameState(state))
                 {
                     Console.WriteLine("Spielstand erfolgreich geladen.");
                     Game gameLoaded = new(state.BoardSize, state.Player1Symbol, state.Player2Symbol);
@@ -32,7 +32,7 @@ class Menu
                 }
                 else
                 {
-                    Console.WriteLine("Es konnte kein Spielstand geladen werden, da keiner existiert.");
+                    Console.WriteLine("Kein gültiger Spielstand vorhanden.");
                 }
                 continue;   
             }
@@ -109,31 +109,86 @@ class Menu
         }
     }
     
-        private GameState? LoadGame()
+    private GameState? LoadGame()
+    {
+        if (!File.Exists("savegame.json"))
         {
-            if (!File.Exists("savegame.json"))
-            {
-                return null;
-            }
-            try
-            {
-                var json = File.ReadAllText("savegame.json");
-                return JsonSerializer.Deserialize<GameState>(json);
-            }
-            catch(JsonException)
-            {
-                Console.WriteLine("Der gespeicherte Spielstand ist beschädigt.");
-                return null;  
-            }
-            catch (IOException)
-            {
-                Console.WriteLine("Fehler beim Lesen des Spielstands.");
-                return null;
-            }
-            catch (UnauthorizedAccessException)
-            {
-                Console.WriteLine("Keine Berechtigung zum Lesen des Spielstands.");
-                return null;
-            }            
+            return null;
         }
+        try
+        {
+            var json = File.ReadAllText("savegame.json");
+            return JsonSerializer.Deserialize<GameState>(json);
+        }
+        catch(JsonException)
+        {
+            Console.WriteLine("Der gespeicherte Spielstand ist beschädigt.");
+            return null;  
+        }
+        catch (IOException)
+        {
+            Console.WriteLine("Fehler beim Lesen des Spielstands.");
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Console.WriteLine("Keine Berechtigung zum Lesen des Spielstands.");
+            return null;
+        }            
+    }
+
+    private bool ValidateGameState(GameState state)
+    {
+        if(state.BoardSize < 3)
+        {
+            return false;
+        }
+        if(state.GameBoard == null)
+        {
+            return false;
+        }
+        if(state.GameBoard.Length != state.BoardSize)
+        {
+            return false;
+        }
+        for (int i = 0; i < state.GameBoard.Length; i++)
+        {
+            if(state.GameBoard[i] == null)
+            {
+                return false;
+            }
+            if(state.GameBoard[i].Length != state.BoardSize)
+            {
+                return false;
+            }
+            for (int j = 0; j  < state.BoardSize; j ++)
+            {
+                if(state.GameBoard[i][j] != ' ' && state.GameBoard[i][j] != state.Player1Symbol && state.GameBoard[i][j] != state.Player2Symbol)
+                {
+                    return false;
+                }   
+            }
+        }
+        if(state.Player1Symbol == state.Player2Symbol)
+        {
+            return false;
+        }
+        if(state.Player1Symbol == ' ' || state.Player2Symbol == ' ')
+        {
+            return false;
+        }
+        if(state.CurrentPlayer != state.Player1Symbol && state.Player2Symbol != state.CurrentPlayer)
+        {
+            return false;
+        }
+        if(state.GameMode != 1 && state.GameMode != 2 && state.GameMode != 3)
+        {
+            return false;
+        }
+        if(state.KIDifficulty < 1 || state.KIDifficulty > 3 || state.KIDifficulty2 < 1 || state.KIDifficulty2 > 3)
+        {
+            return false;
+        }
+        return true;        
+    }
 }
