@@ -5,30 +5,43 @@ entwickelt mit C# und .NET.
 
 ## Funktionen
 
-- Spieler gegen Spieler
-- Spieler gegen KI
-- KI gegen KI
-- Zufällige Spielzüge der KI
+- Drei Spielmodi:
+  - Spieler gegen Spieler
+  - Spieler gegen KI
+  - KI gegen KI
+- Drei KI-Schwierigkeitsgrade (Leicht, Mittel, Schwer)
+- KI-Strategien zur Gewinn- und Gabelerkennung
+- Dynamische, quadratische Spielfeldgröße (mindestens 3x3)
+- Frei wählbare Spielzeichen
 - Automatische Erkennung von Sieg und Unentschieden
 - Eingabevalidierung
-- Menüführung mit Möglichkeit, mehrere Partien zu spielen
+- Spielstände als JSON speichern und fortsetzen
+- Automatisches Speichern nach jedem Spielzug
+- Spielzugzählung
+- KI-Statistik mit 100 simulierten Partien
+- Vergleich der KI-Schwierigkeitsgrade
 
 ## Projektstruktur
 
 - Program.cs: Einstiegspunkt der Anwendung
 - Menu.cs: Menüführung und Spielmodusauswahl
-- Game.cs: Spiellogik und Spielregeln
-- AI.cs: Zufällige Spielzüge der KI
+- Game.cs: Spielablauf und Spielfeldverwaltung
+- GameRules.cs: Siegprüfung
+- AI.cs: KI-Strategien und Spielzugberechnung
+- GameState.cs: Datenmodell für gespeicherte Spielstände
+- GameResult.cs: Ergebnis einer Partie
+- GameStatistics.cs: KI-Simulation und statistische Auswertung
 
 ## Anwendung starten
 
 Das Projekt kann über das Terminal gestartet werden:
 
+```bash
 dotnet run
+```
 
 ## Entwicklungsstand
 
-Version 1.0: Initialversion mit drei Spielmodi
-und einer zufallsbasierten KI.
-
-Weitere Funktionen und KI-Strategien sind geplant.
+- v1.0: Initialversion mit drei Spielmodi und zufälliger KI
+- v2.0: Erweiterte KI, dynamisches Spielfeld und Spielstandverwaltung
+- v3.0: Spielzugzählung, KI-Statistiken und Codeverbesserungen

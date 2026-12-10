@@ -10,11 +10,12 @@ class Menu
         
         while (true)
         {
-            Console.WriteLine("Du hast die Wahl zwischen 3 Spielmodi. Bitte wähle nun einen davon aus!");
-            Console.WriteLine("1 - Spieler vs KI");
+            Console.WriteLine("Bitte wähle eine der folgenden Optionen:");
+            Console.WriteLine("1 - Spieler vs AI");
             Console.WriteLine("2 - 2 Spieler");
-            Console.WriteLine("3 - KI vs KI");
+            Console.WriteLine("3 - AI vs AI");
             Console.WriteLine("4 - Gespeichertes Spiel fortsetzen.");
+            Console.WriteLine("5 - AI-Statistik starten.");
             Console.WriteLine("0 - Beendet die Anwendung");
             string? auswahl = Console.ReadLine();
             if(auswahl == "0")
@@ -35,6 +36,15 @@ class Menu
                     Console.WriteLine("Kein gültiger Spielstand vorhanden.");
                 }
                 continue;   
+            }
+            if(auswahl == "5")
+            {
+                Console.WriteLine("Wähle zuerst die Schwierigkeit für KI 1 und danach für AI 2."); 
+                int difficulty = SelectDifficulty();
+                int difficulty2 = SelectDifficulty();
+                GameStatistics statistic = new();
+                statistic.RunSimulation(difficulty, difficulty2);
+                continue;
             }
             if(auswahl != "1" && auswahl != "2" && auswahl != "3" && auswahl != "4")
             {
@@ -57,11 +67,11 @@ class Menu
             char player2symbol;
             while (true)
             {
-                Console.WriteLine("Hinweis! Es darf nicht 2-mal das gleiche Symbol benutzt werden");
-                if (char.TryParse(Console.ReadLine(), out player1symbol))
+                Console.WriteLine("Hinweis! Bitte wähle zwei unterschiedliche Spielzeichen. Leerzeichen sind nicht erlaubt.");
+                if (char.TryParse(Console.ReadLine(), out player1symbol) && player1symbol != ' ')
                 {
                     Console.WriteLine("Wählt bitte nun das 2. Spielersymbol aus.");
-                    if(char.TryParse(Console.ReadLine(), out player2symbol) && player1symbol != player2symbol)
+                    if(char.TryParse(Console.ReadLine(), out player2symbol) && player1symbol != player2symbol && player2symbol != ' ')
                     {
                         break;
                     }
@@ -83,7 +93,8 @@ class Menu
                     game.StartGame(2, true);
                     continue;
                 case "3":
-                {    
+                {   
+                    Console.WriteLine("Wähle zuerst die Schwierigkeit für KI 1 und danach für AI 2."); 
                     int difficulty = SelectDifficulty();
                     int difficulty2 = SelectDifficulty();
                     game.StartGame(3, true, difficulty, difficulty2);
@@ -151,6 +162,8 @@ class Menu
         {
             return false;
         }
+        int countPlayer1 = 0;
+        int countPlayer2 = 0;
         for (int i = 0; i < state.GameBoard.Length; i++)
         {
             if(state.GameBoard[i] == null)
@@ -166,7 +179,15 @@ class Menu
                 if(state.GameBoard[i][j] != ' ' && state.GameBoard[i][j] != state.Player1Symbol && state.GameBoard[i][j] != state.Player2Symbol)
                 {
                     return false;
-                }   
+                } 
+                if(state.GameBoard[i][j] == state.Player1Symbol)
+                {
+                    countPlayer1++;
+                }  
+                if(state.GameBoard[i][j] == state.Player2Symbol)
+                {
+                    countPlayer2++;
+                }
             }
         }
         if(state.Player1Symbol == state.Player2Symbol)
@@ -186,6 +207,10 @@ class Menu
             return false;
         }
         if(state.KIDifficulty < 1 || state.KIDifficulty > 3 || state.KIDifficulty2 < 1 || state.KIDifficulty2 > 3)
+        {
+            return false;
+        }
+        if(state.Player1Moves < 0 || state.Player2Moves < 0 || (state.Player1Moves + state.Player2Moves > state.BoardSize * state.BoardSize) || countPlayer1 != state.Player1Moves || countPlayer2 != state.Player2Moves)
         {
             return false;
         }

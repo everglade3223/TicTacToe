@@ -17,4 +17,8 @@ class GameState
     public int KIDifficulty{ get; set; }
 
     public int KIDifficulty2{ get; set; }
+
+    public int Player1Moves{ get; set; }
+
+    public int Player2Moves{ get; set; }
 }

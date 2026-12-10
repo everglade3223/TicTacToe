@@ -2,11 +2,9 @@ namespace TicTacToe;
 
 class AI
 {
-    Random random = new();
+    private readonly GameRules rules = new();
     public (int x, int y) AIMove(char[,] board, char character, int difficulty, char player1symbol, char player2symbol)
     {
-        int x;
-        int y;
         (int x, int y)? winMove;
         var opponent = character == player1symbol ? player2symbol : player1symbol;
         
@@ -14,18 +12,14 @@ class AI
         switch (difficulty)
         {
             case 1:
-                x = random.Next(board.GetLength(0));
-                y = random.Next(board.GetLength(1));
-                return (x, y);
+                return RandomMove(board);
             case 2:
                 winMove = AIWinMoves(board, character);
                 if(winMove != null)
                 {
                     return winMove.Value;
                 }
-                x = random.Next(board.GetLength(0));
-                y = random.Next(board.GetLength(1));
-                return (x, y);
+                return RandomMove(board);
             case 3:
                 winMove = AIWinMoves(board, character);
                 if(winMove != null)
@@ -51,9 +45,7 @@ class AI
                         return defenseMove.Value;
                     }
                 }
-                x = random.Next(board.GetLength(0));
-                y = random.Next(board.GetLength(1));
-                return (x, y);
+                return RandomMove(board);
             default:
                 throw new ArgumentOutOfRangeException(nameof(difficulty), "Ungültiger Schwierigkeitsgrad.");
         }
@@ -176,7 +168,7 @@ class AI
                 if(board[i, j] == ' ')
                 {
                     board[i, j] = character;
-                    if(CheckWin(board, character))
+                    if(rules.CheckWin(board, character))
                     {
                         count++;
                     }
@@ -185,54 +177,6 @@ class AI
             }
         }
         return count;
-    }
-
-    private bool CheckWin(char[,] board, char character)
-    {
-        int countDiagonalLefttoRight = 0;
-        int countDiagonalRighttoLeft = 0;
-
-        for (int i = 0; i < board.GetLength(0); i++)
-        {
-            int countHorizontal = 0;
-            int countVertical = 0;
-            for(int j = 0; j < board.GetLength(1); j++)
-            {
-                if (board[i, j] == character)
-                { 
-                    countHorizontal++;
-                }
-                if (board[j, i] == character)
-                { 
-                    countVertical++;
-                }
-            }
-            if(board.GetLength(1) == countHorizontal)
-            {
-                return true;
-            }
-            if(board.GetLength(1) == countVertical)
-            {
-                return true;
-            }
-            if(board[i, i] == character)
-            {
-                countDiagonalLefttoRight++;
-            }
-            if(board[board.GetLength(0) - 1 - i, i] == character)
-            {            
-                countDiagonalRighttoLeft++;
-            }
-        }
-        if(board.GetLength(1) == countDiagonalLefttoRight)
-        {
-            return true;
-        }  
-        if(board.GetLength(1) == countDiagonalRighttoLeft)
-        {
-            return true;
-        }
-        return false;
     }
 
     private (int x, int y)? PreventOpponentFork(char[,] board, char character, char opponent)
@@ -257,5 +201,21 @@ class AI
             }
         }
         return null;
+    }
+
+    private (int x, int y) RandomMove(char[,] board)
+    {
+        List<(int x, int y)> moves = new();
+        for (int i = 0; i < board.GetLength(0); i++)
+        {
+            for (int j = 0; j < board.GetLength(1); j++)
+            {
+                if(board[i, j] == ' ')
+                {
+                    moves.Add((i, j));
+                }
+            }   
+        }
+        return moves[Random.Shared.Next(moves.Count)];
     }
 }

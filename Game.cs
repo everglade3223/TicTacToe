@@ -10,7 +10,10 @@ class Game
     private readonly char[,] board;
     private char character;
     private bool hasWinner = false;
+    private int player1Moves = 0;
+    private int player2Moves = 0;
     private readonly AI ai = new();
+    private readonly GameRules rules = new();
     public Game(int boardSize, char player1symbol, char player2symbol)
     {
         this.player1symbol = player1symbol;
@@ -18,7 +21,7 @@ class Game
         character = player1symbol;
         board = new char[boardSize, boardSize];
     }
-    public void StartGame(int gameMode, bool newGame, int difficulty = 1, int difficulty2 = 1)
+    public GameResult? StartGame(int gameMode, bool newGame, int difficulty = 1, int difficulty2 = 1, bool simulation = false)
     {
         if (newGame)
         {
@@ -27,7 +30,10 @@ class Game
         
         while (true)
         {
-            BoardOutput();
+            if(!simulation)
+            {
+                BoardOutput();
+            }
             switch(gameMode)
             {
                 case 1:
@@ -36,7 +42,7 @@ class Game
                         if(!PlayerInput(character))
                         {
                             SaveGame(gameMode, difficulty, difficulty2);
-                            return;
+                            return null;
                         }
                     }
                     else
@@ -48,7 +54,7 @@ class Game
                     if(!PlayerInput(character))
                     {
                         SaveGame(gameMode, difficulty, difficulty2);
-                        return;
+                        return null;
                     }
                     break;
                 case 3:
@@ -63,24 +69,55 @@ class Game
                     break;
                 default:
                     Console.WriteLine("Falscher Spielmodus ausgewählt!");
-                    return;
+                    return null;
+            }            
+            if(player1symbol == character)
+            {
+                player1Moves++;
+            }
+            else
+            {
+                player2Moves++;
             }
             if (GameEnd())
             {
-                BoardOutput();
-                if (hasWinner)
+                if (!simulation)
                 {
-                    Console.WriteLine($"Spieler {character} hat gewonnen.");
+                    BoardOutput();
+                    if (hasWinner)
+                    {
+                        Console.WriteLine($"Spieler {character} hat gewonnen.");
+                        if(player1symbol == character)
+                        {
+                            Console.WriteLine($"Spieler {character} hat nach {player1Moves} Züge gewonnen.");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Spieler {character} hat nach {player2Moves} Züge gewonnen.");
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine("Unentschieden! Alle Felder sind belegt.");
+                    }
+                    File.Delete("savegame.json");  
                 }
-                else
+                GameResult gameResult = new()
                 {
-                    Console.WriteLine("Unentschieden! Alle Felder sind belegt.");
-                }
-                File.Delete("savegame.json");
-                break;
+                    Player1Symbol = player1symbol,
+                    Player2Symbol = player2symbol,
+                    Player1Moves = player1Moves,
+                    Player2Moves = player2Moves,
+                    Winner = hasWinner ? character : null,
+                    IsDraw = !hasWinner
+                };
+                return gameResult;
             }
             PlayerChange();
-            SaveGame(gameMode, difficulty, difficulty2);
+            if (!simulation)
+            {
+                SaveGame(gameMode, difficulty, difficulty2);
+            }
         }
     }
 
@@ -193,42 +230,7 @@ class Game
 
     private bool GameEnd()
     {
-        for (int i = 0; i < board.GetLength(0); i++)
-        {
-            int countHorizontal = 0;
-            int countVertical = 0;
-
-            for(int j = 0; j < board.GetLength(1); j++)
-            {
-                if (board[i, j] == character)
-                {
-                    countHorizontal++;
-                }
-                if(board[j, i] == character)
-                {
-                    countVertical++;
-                }
-            }
-            if(countHorizontal == board.GetLength(1) || countVertical == board.GetLength(0))
-            {
-                hasWinner = true;
-                return true;
-            }
-        }
-        int countDiagonalLefttoRight = 0;
-        int countDiagonalRighttoLeft = 0;
-        for (int i = 0; i < board.GetLength(1); i++)
-        {
-            if(board[i, i] == character)
-            {
-                countDiagonalLefttoRight++;
-            }
-            if(board[i, board.GetLength(1) - 1 - i] == character)
-            {
-                countDiagonalRighttoLeft++;
-            }
-        }
-        if(countDiagonalLefttoRight == board.GetLength(0) || countDiagonalRighttoLeft == board.GetLength(0))
+        if(rules.CheckWin(board, character))
         {
             hasWinner = true;
             return true;
@@ -272,7 +274,9 @@ class Game
             Player2Symbol = player2symbol,
             GameMode = gameMode,
             KIDifficulty = difficulty,
-            KIDifficulty2 = difficulty2
+            KIDifficulty2 = difficulty2,
+            Player1Moves = player1Moves,
+            Player2Moves = player2Moves
         };
         return state;        
     }
@@ -297,6 +301,8 @@ class Game
 
     private void RestoreGameState(GameState state)
     {
+        player1Moves = state.Player1Moves;
+        player2Moves = state.Player2Moves;
         character = state.CurrentPlayer;
         for (int i = 0; i < board.GetLength(0); i++)
         {
