@@ -1,14 +1,26 @@
 namespace TicTacToe;
 
+/// <summary>
+/// Berechnet AI-Zuege mit drei Schwierigkeitsstufen.
+/// </summary>
 class AI
 {
     private readonly GameRules rules = new();
+    /// <summary>
+    /// Waehlt anhand des Schwierigkeitsgrads einen Zug fuer das angegebene Symbol.
+    /// </summary>
+    /// <param name="board">Aktuelles Spielfeld.</param>
+    /// <param name="character">Symbol der aktiven AI.</param>
+    /// <param name="difficulty">Schwierigkeitsgrad von 1 bis 3.</param>
+    /// <param name="player1symbol">Symbol von Spieler 1.</param>
+    /// <param name="player2symbol">Symbol von Spieler 2.</param>
+    /// <returns>Koordinaten des ausgewaehlten Zuges.</returns>
     public (int x, int y) AIMove(char[,] board, char character, int difficulty, char player1symbol, char player2symbol)
     {
         (int x, int y)? winMove;
         var opponent = character == player1symbol ? player2symbol : player1symbol;
         
-        
+        // Die Stufen bauen aufeinander auf: Zufall, eigener Gewinnzug, taktische Abwehr.
         switch (difficulty)
         {
             case 1:
@@ -26,6 +38,7 @@ class AI
                 {
                     return winMove.Value;
                 }
+                // Vor einer Fork-Strategie wird ein unmittelbarer gegnerischer Sieg blockiert.
                 var blockMove = AIWinMoves(board, opponent);
                 if(blockMove != null)
                 {
@@ -36,6 +49,7 @@ class AI
                 {
                     return forkMove.Value;
                 }
+                // Eine gegnerische Doppelchance muss moeglichst schon im Ansatz verhindert werden.
                 var opponentFork = FindFork(board, opponent);
                 if(opponentFork != null)
                 {
@@ -51,6 +65,7 @@ class AI
         }
     }
 
+    // Sucht ein freies Feld, das eine vollstaendige Gewinnreihe ergänzt.
     private (int x, int y)? AIWinMoves(char[,] board, char character)
     {
         for(int i = 0; i < board.GetLength(0); i++)
@@ -64,7 +79,7 @@ class AI
             
             for (int j = 0; j < board.GetLength(1); j++)
             {
-                // Horizontale Prüfungen
+                // Horizontale Pruefungen
                 if (board[i, j] == character)
                 {
                     countCharacterHorizontal++;
@@ -74,7 +89,7 @@ class AI
                     countEmptyHorizontal++;
                     emptyColumn = j;
                 }
-                // Vertikale Prüfungen
+                // Vertikale Pruefungen
                 if(board[j, i] == character)
                 {
                     countCharacterVertical++;
@@ -102,7 +117,7 @@ class AI
         int emptyFieldLeftToRight = -1;
         int emptyRowRightToLeft = -1;
         int emptyColumnRightToLeft = -1;
-        // Diagonale Prüfungen
+        // Diagonale Pruefungen
         for (int i = 0; i < board.GetLength(1); i++)
         {
             if(board[i, i] == character)
@@ -136,6 +151,7 @@ class AI
         return null;
     }
 
+    // Ein Fork erzeugt mindestens zwei moegliche Gewinnzuege für den naechsten Zug.
     private (int x, int y)? FindFork(char[,] board, char character)
     {
         for (int i = 0; i < board.GetLength(0); i++)
@@ -144,6 +160,7 @@ class AI
             {
                 if(board[i, j] == ' ')
                 {
+                    // Probespielzug: Das Feld wird nach der Bewertung wieder freigegeben.
                     board[i, j] = character;
                     var fork = CountWinningMoves(board, character);
                     board[i, j] = ' ';
@@ -157,6 +174,7 @@ class AI
         return null;
     }
 
+    // Zaehlt die unmittelbar moeglichen Gewinnzuege für ein Symbol.
     private int CountWinningMoves(char[,] board, char character)
     {
         int count = 0;
@@ -179,6 +197,7 @@ class AI
         return count;
     }
 
+    // Testet eigene Zuege und waehlt einen, nach dem kein gegnerischer Fork bleibt.
     private (int x, int y)? PreventOpponentFork(char[,] board, char character, char opponent)
     {
         for (int i = 0; i < board.GetLength(0); i++)
@@ -203,6 +222,7 @@ class AI
         return null;
     }
 
+    // Waehlt gleichverteilt aus den noch freien Feldern.
     private (int x, int y) RandomMove(char[,] board)
     {
         List<(int x, int y)> moves = new();

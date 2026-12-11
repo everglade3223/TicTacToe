@@ -1,7 +1,15 @@
 ﻿namespace TicTacToe;
 
+/// <summary>
+/// Prueft gespeicherte Spielstaende vor dem Fortsetzen.
+/// </summary>
 public class GameStateValidator
 {
+    /// <summary>
+    /// Prueft, ob ein gespeicherter Spielstand als laufende Partie fortgesetzt werden darf.
+    /// </summary>
+    /// <param name="state">Zu pruefender Spielstand.</param>
+    /// <returns>True nur fuer einen plausiblen, noch laufenden Spielstand.</returns>
     public bool ValidateGameState(GameState state)
     {
         if (state.BoardSize < 3 ||
@@ -34,7 +42,7 @@ public class GameStateValidator
         {
             return false;
         }
-
+        // Zeichen auf dem Brett und gespeicherte Zugzahlen muessen uebereinstimmen.
         int countPlayer1 = 0;
         int countPlayer2 = 0;
 
@@ -82,7 +90,7 @@ public class GameStateValidator
         {
             return false;
         }
-
+        // Bereits beendete Partien werden nicht als fortsetzbar akzeptiert.
         GameRules rules = new();
 
         if (rules.CheckWin(board, state.Player1Symbol) ||
@@ -92,7 +100,7 @@ public class GameStateValidator
         {
             return false;
         }
-
+        // Gleiche Zugzahlen bedeuten: Spieler 1 ist als Naechstes am Zug.
         if (state.Player1Moves == state.Player2Moves &&
             state.CurrentPlayer != state.Player1Symbol)
         {

@@ -3,6 +3,9 @@ using System.Text.Json;
 
 namespace TicTacToe;
 
+/// <summary>
+/// Verwaltet den Spielzustand und die Zuege eines Tic-Tac-Toe-Spiels.
+/// </summary>
 public class Game
 {
     private readonly char player1symbol;
@@ -19,7 +22,14 @@ public class Game
     public char CurrentPlayer => character;
     private bool isGameOver = false;
     public bool IsGameOver => isGameOver;
+    public int BoardSize => board.GetLength(0);
 
+    /// <summary>
+    /// Erstellt ein neues Spiel mit leerem Spielfeld.
+    /// </summary>
+    /// <param name="boardSize">Seitenlaenge des quadratischen Spielfelds.</param>
+    /// <param name="player1symbol">Symbol des Startspielers.</param>
+    /// <param name="player2symbol">Symbol des zweiten Spielers.</param>
     public Game(int boardSize, char player1symbol, char player2symbol)
     {
         this.player1symbol = player1symbol;
@@ -66,6 +76,7 @@ public class Game
         }
     }
 
+    // Ein Sieg beendet die Partie sofort; sonst endet sie erst bei vollem Brett.
     private bool GameEnd()
     {
         if(rules.CheckWin(board, character))
@@ -88,6 +99,7 @@ public class Game
         return true;
     }
 
+    // JSON speichert die Brettzeilen als Strings statt als zweidimensionales Array.
     private string[] ConvertBoard()
     {
         string[] convertedBoard = new string[board.GetLength(0)];
@@ -103,6 +115,7 @@ public class Game
         return convertedBoard;
     }
 
+    // Erstellt einen serialisierbaren Schnappschuss inklusive Spielmodus und Zugzahlen.
     private GameState CreateGameState(int gameMode, int difficulty, int difficulty2)
     {
         GameState state = new()
@@ -121,6 +134,12 @@ public class Game
         return state;        
     }
 
+    /// <summary>
+    /// Speichert den aktuellen Spielstand als JSON; Dateifehler werden weitergegeben.
+    /// </summary>
+    /// <param name="gameMode">Spielmodus der Partie.</param>
+    /// <param name="difficulty">Schwierigkeitsgrad von Spieler 1 beziehungsweise der ersten AI.</param>
+    /// <param name="difficulty2">Schwierigkeitsgrad von Spieler 2 beziehungsweise der ersteb AI.</param>
     public void SaveGame(int gameMode, int difficulty, int difficulty2)
     {
             var savedGame = CreateGameState(gameMode, difficulty, difficulty2);
@@ -128,6 +147,7 @@ public class Game
             File.WriteAllText("savegame.json", json);
     }
 
+    // Stellt Felder, Zugzahlen und den Endzustand aus einem geladenen Spielstand wieder her.
     private void RestoreGameState(GameState state)
     {
         player1Moves = state.Player1Moves;
@@ -144,18 +164,33 @@ public class Game
         isGameOver = hasWinner || player1Moves + player2Moves == BoardSize * BoardSize;
     }
 
+    /// <summary>
+    /// Stellt einen zuvor validierten Spielstand wieder her.
+    /// </summary>
+    /// <param name="state">Geladener Spielstand.</param>
     public void ContinueGame(GameState state)
     {
         RestoreGameState(state);
     }
 
+    /// <summary>
+    /// Liest das Symbol eines Spielfelds.
+    /// </summary>
+    /// <param name="x">Zeilenindex.</param>
+    /// <param name="y">Spaltenindex.</param>
+    /// <returns>Symbol an der angegebenen Position.</returns>
     public char GetField(int x, int y)
     {
         return board[x, y];
     }
 
-    public int BoardSize => board.GetLength(0);
 
+    /// <summary>
+    /// Versucht, den aktuellen Spielzug auszufuehren.
+    /// </summary>
+    /// <param name="x">Zeilenindex.</param>
+    /// <param name="y">Spaltenindex.</param>
+    /// <returns>true bei gueltigem Zug, andernfalls false.</returns>
     public bool MakeMove(int x, int y)
     {
         if(isGameOver)
@@ -186,6 +221,11 @@ public class Game
         return true;
     }
 
+    /// <summary>
+    /// Laesst die AI einen Zug ueber die normale Zuglogik ausfuehren.
+    /// </summary>
+    /// <param name="difficulty">Schwierigkeitsgrad der AI.</param>
+    /// <returns>True bei erfolgreichem Zug, andernfalls False.</returns>
     public bool MakeComputerMove(int difficulty)
     {
         if (isGameOver)
@@ -198,12 +238,18 @@ public class Game
         return MakeMove(x, y);
     }
 
+    /// <summary>
+    /// Simuliert eine vollstaendige AI-gegen-AI-Patie.
+    /// </summary>
+    /// <param name="difficulty1">Schwierigkeitsgrad der ersten AI.</param>
+    /// <param name="difficulty2">Schwierigkeitsgrad der zweiten AI.</param>
+    /// <returns>Spielergebnis und Zugzahlen.</returns>
     public GameResult RunComputerGame(int difficulty1, int difficulty2)
     {
         while (!IsGameOver)
         {
             int difficulty = CurrentPlayer == player1symbol ? difficulty1 : difficulty2;
-
+            // Abbruch verhindert eine Endlosschleife, falls die AI keinen Zug ausfuehren kann.
             if (!MakeComputerMove(difficulty))
             {
                 break;

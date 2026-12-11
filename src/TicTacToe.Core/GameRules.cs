@@ -1,7 +1,16 @@
 namespace TicTacToe;
 
+/// <summary>
+/// Enthaelt die Gewinnregeln fuer das quadratische Spielfeld.
+/// </summary>
 public class GameRules
 {
+    /// <summary>
+    /// Prueft Reihen, Spalten und Diagonalen auf einen Sieg.
+    /// </summary>
+    /// <param name="board">Zu pruefendes Spielfeld.</param>
+    /// <param name="character">Symbol, dessen Sieg geprueft wird.</param>
+    /// <returns>True, wenn das Symbol eine vollstaendige Gewinnlinie bildet.</returns>
     public bool CheckWin(char[,] board, char character)
     {
         int countDiagonalLefttoRight = 0;

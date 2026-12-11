@@ -1,5 +1,8 @@
 ﻿namespace TicTacToe;
 
+/// <summary>
+/// Aggregiertes Ergebnis einer AI-Simulation.
+/// </summary>
 public class SimulationResult
 {
     public int WinsPlayer1 { get; set; }
