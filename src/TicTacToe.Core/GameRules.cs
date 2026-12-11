@@ -1,6 +1,6 @@
 namespace TicTacToe;
 
-class GameRules
+public class GameRules
 {
     public bool CheckWin(char[,] board, char character)
     {

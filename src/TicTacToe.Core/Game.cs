@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
@@ -16,6 +15,11 @@ public class Game
     private readonly AI ai = new();
     private readonly GameRules rules = new();
     public char Player1Symbol => player1symbol;
+    public bool HasWinner => hasWinner;
+    public char CurrentPlayer => character;
+    private bool isGameOver = false;
+    public bool IsGameOver => isGameOver;
+
     public Game(int boardSize, char player1symbol, char player2symbol)
     {
         this.player1symbol = player1symbol;
@@ -119,20 +123,9 @@ public class Game
 
     public void SaveGame(int gameMode, int difficulty, int difficulty2)
     {
-        try
-        {
             var savedGame = CreateGameState(gameMode, difficulty, difficulty2);
             var json = JsonSerializer.Serialize(savedGame);
             File.WriteAllText("savegame.json", json);
-        }
-        catch (IOException)
-        {
-            Console.WriteLine("Fehler beim Speichern des Spielstands.");
-        }
-        catch (UnauthorizedAccessException)
-        {
-            Console.WriteLine("Keine Berechtigung zum Speichern des Spielstands.");
-        }
     }
 
     private void RestoreGameState(GameState state)
@@ -147,6 +140,8 @@ public class Game
                 board[i, j] = state.GameBoard[i][j];
             }
         }
+        hasWinner = rules.CheckWin(board, player1symbol) || rules.CheckWin(board, player2symbol);
+        isGameOver = hasWinner || player1Moves + player2Moves == BoardSize * BoardSize;
     }
 
     public void ContinueGame(GameState state)
@@ -203,22 +198,16 @@ public class Game
         return MakeMove(x, y);
     }
 
-    public bool HasWinner => hasWinner;
-    public char CurrentPlayer => character;
-    
-    private bool isGameOver = false;
-
-    public bool IsGameOver => isGameOver;
-
     public GameResult RunComputerGame(int difficulty1, int difficulty2)
     {
         while (!IsGameOver)
         {
-            int difficulty = CurrentPlayer == player1symbol
-                ? difficulty1
-                : difficulty2;
+            int difficulty = CurrentPlayer == player1symbol ? difficulty1 : difficulty2;
 
-            MakeComputerMove(difficulty);
+            if (!MakeComputerMove(difficulty))
+            {
+                break;
+            }
         }
 
         return new GameResult
@@ -228,7 +217,7 @@ public class Game
             Player1Moves = player1Moves,
             Player2Moves = player2Moves,
             Winner = hasWinner ? character : null,
-            IsDraw = !hasWinner
+            IsDraw = !hasWinner && IsGameOver
         };
     }
 

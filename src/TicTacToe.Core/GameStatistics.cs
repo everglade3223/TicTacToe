@@ -2,7 +2,7 @@ namespace TicTacToe;
 
 public class GameStatistics
 {
-    public void RunSimulation(int difficulty, int difficulty2)
+    public SimulationResult RunSimulation(int difficulty, int difficulty2)
     {
         int winsPlayer1 = 0;
         int winsPlayer2 = 0;
@@ -20,17 +20,22 @@ public class GameStatistics
                 currentDifficulty2 = difficulty;
             }
             var result = game.RunComputerGame(currentDifficulty1, currentDifficulty2);
-            if (result != null)
+            if (!game.IsGameOver)
             {
-                totalMoves += result.Player1Moves + result.Player2Moves;
+                throw new InvalidOperationException(
+                    "Die KI-Simulation wurde vorzeitig abgebrochen."
+                );
             }
-            if(result != null && result.IsDraw)
+
+            totalMoves += result.Player1Moves + result.Player2Moves;
+
+            if (result.IsDraw)
             {
                 draws++;
             }
-            else if(result != null && result.Winner == result.Player1Symbol)
+            else if (result.Winner == result.Player1Symbol)
             {
-                if(i % 2 == 0)
+                if (i % 2 == 0)
                 {
                     winsPlayer1++;
                 }
@@ -39,9 +44,9 @@ public class GameStatistics
                     winsPlayer2++;
                 }
             }
-            else if(result != null && result.Winner == result.Player2Symbol)
+            else if (result.Winner == result.Player2Symbol)
             {
-                if(i % 2 == 1)
+                if (i % 2 == 1)
                 {
                     winsPlayer1++;
                 }
@@ -51,22 +56,16 @@ public class GameStatistics
                 }
             }
         }
-        double averageMoves = totalMoves / 100.0;
-        Console.WriteLine($"Anzahl der Siege der AI 1 ({GetDifficultyName(difficulty)}): {winsPlayer1}");
-        Console.WriteLine($"Anzahl der Siege der AI 2 ({GetDifficultyName(difficulty2)}): {winsPlayer2}");
-        Console.WriteLine($"Anzahl der Unentschieden: {draws}");
-        Console.WriteLine($"Insgesamt wurden {totalMoves} Züge getätigt.");
-        Console.WriteLine($"Durchschnittliche Züge pro Spiel: {averageMoves}");
-    }
 
-    private string GetDifficultyName(int difficulty)
-    {
-        return difficulty switch
+        double averageMoves = totalMoves / 100.0;
+
+        return new SimulationResult
         {
-            1 => "Leicht",
-            2 => "Mittel",
-            3 => "Schwer",
-            _ => "Unbekannter Wert"
+            WinsPlayer1 = winsPlayer1,
+            WinsPlayer2 = winsPlayer2,
+            Draws = draws,
+            TotalMoves = totalMoves,
+            AverageMoves = averageMoves
         };
     }
 }

@@ -25,7 +25,8 @@ class Menu
             if(auswahl == "4")
             {
                 GameState? state = LoadGame();
-                if(state != null && ValidateGameState(state))
+                GameStateValidator validator = new();
+                if (state != null && validator.ValidateGameState(state))
                 {
                     Console.WriteLine("Spielstand erfolgreich geladen.");
                     Game gameLoaded = new(state.BoardSize, state.Player1Symbol, state.Player2Symbol);
@@ -40,11 +41,28 @@ class Menu
             }
             if(auswahl == "5")
             {
-                Console.WriteLine("Wähle zuerst die Schwierigkeit für KI 1 und danach für AI 2."); 
+                Console.WriteLine("Wähle zuerst die Schwierigkeit für AI 1 und danach für AI 2.");
+
                 int difficulty = SelectDifficulty();
                 int difficulty2 = SelectDifficulty();
+
                 GameStatistics statistic = new();
-                statistic.RunSimulation(difficulty, difficulty2);
+
+                try
+                {
+                    SimulationResult result = statistic.RunSimulation(difficulty, difficulty2);
+
+                    Console.WriteLine($"Siege KI 1: {result.WinsPlayer1}");
+                    Console.WriteLine($"Siege KI 2: {result.WinsPlayer2}");
+                    Console.WriteLine($"Unentschieden: {result.Draws}");
+                    Console.WriteLine($"Gesamte Spielzüge: {result.TotalMoves}");
+                    Console.WriteLine($"Durchschnittliche Spielzüge: {result.AverageMoves:F2}");
+                }
+                catch (InvalidOperationException)
+                {
+                    Console.WriteLine("Fehler bei der KI-Simulation.");
+                }
+
                 continue;
             }
             if(auswahl != "1" && auswahl != "2" && auswahl != "3" && auswahl != "4")
@@ -149,74 +167,6 @@ class Menu
         }            
     }
 
-    private bool ValidateGameState(GameState state)
-    {
-        if(state.BoardSize < 3)
-        {
-            return false;
-        }
-        if(state.GameBoard == null)
-        {
-            return false;
-        }
-        if(state.GameBoard.Length != state.BoardSize)
-        {
-            return false;
-        }
-        int countPlayer1 = 0;
-        int countPlayer2 = 0;
-        for (int i = 0; i < state.GameBoard.Length; i++)
-        {
-            if(state.GameBoard[i] == null)
-            {
-                return false;
-            }
-            if(state.GameBoard[i].Length != state.BoardSize)
-            {
-                return false;
-            }
-            for (int j = 0; j  < state.BoardSize; j ++)
-            {
-                if(state.GameBoard[i][j] != ' ' && state.GameBoard[i][j] != state.Player1Symbol && state.GameBoard[i][j] != state.Player2Symbol)
-                {
-                    return false;
-                } 
-                if(state.GameBoard[i][j] == state.Player1Symbol)
-                {
-                    countPlayer1++;
-                }  
-                if(state.GameBoard[i][j] == state.Player2Symbol)
-                {
-                    countPlayer2++;
-                }
-            }
-        }
-        if(state.Player1Symbol == state.Player2Symbol)
-        {
-            return false;
-        }
-        if(state.Player1Symbol == ' ' || state.Player2Symbol == ' ')
-        {
-            return false;
-        }
-        if(state.CurrentPlayer != state.Player1Symbol && state.Player2Symbol != state.CurrentPlayer)
-        {
-            return false;
-        }
-        if(state.GameMode != 1 && state.GameMode != 2 && state.GameMode != 3)
-        {
-            return false;
-        }
-        if(state.KIDifficulty < 1 || state.KIDifficulty > 3 || state.KIDifficulty2 < 1 || state.KIDifficulty2 > 3)
-        {
-            return false;
-        }
-        if(state.Player1Moves < 0 || state.Player2Moves < 0 || (state.Player1Moves + state.Player2Moves > state.BoardSize * state.BoardSize) || countPlayer1 != state.Player1Moves || countPlayer2 != state.Player2Moves)
-        {
-            return false;
-        }
-        return true;        
-    }
     private void BoardOutput(Game game)
     {
         for (int i = 0; i < game.BoardSize; i++)
@@ -297,8 +247,20 @@ class Menu
 
                 if (move == null)
                 {
-                    game.SaveGame(gameMode, difficulty, difficulty2);
-                    Console.WriteLine("Partie gespeichert und verlassen.");
+                    try
+                    {
+                        game.SaveGame(gameMode, difficulty, difficulty2);
+                        Console.WriteLine("Partie gespeichert und verlassen.");
+                    }
+                    catch (IOException)
+                    {
+                        Console.WriteLine("Fehler beim Speichern des Spielstands.");
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        Console.WriteLine("Keine Berechtigung zum Speichern des Spielstands.");
+                    }
+
                     return;
                 }
 
@@ -307,13 +269,30 @@ class Menu
 
             if (!moveSuccessful)
             {
+                if (computerTurn)
+                {
+                    Console.WriteLine("Die KI konnte keinen gültigen Zug ausführen.");
+                    return;
+                }
+
                 Console.WriteLine("Ungültiger Spielzug.");
                 continue;
             }
 
             if (!game.IsGameOver)
             {
-                game.SaveGame(gameMode, difficulty, difficulty2);
+                try
+                {
+                    game.SaveGame(gameMode, difficulty, difficulty2);
+                }
+                catch (IOException)
+                {
+                    Console.WriteLine("Fehler beim automatischen Speichern.");
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    Console.WriteLine("Keine Berechtigung zum automatischen Speichern.");
+                }
             }
         }
 
@@ -327,6 +306,17 @@ class Menu
         {
             Console.WriteLine("Unentschieden!");
         }
-        File.Delete("savegame.json");
+        try
+        {
+            File.Delete("savegame.json");
+        }
+        catch (IOException)
+        {
+            Console.WriteLine("Fehler beim Löschen des Spielstands.");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Console.WriteLine("Keine Berechtigung zum Löschen des Spielstands.");
+        }
     }
 }
