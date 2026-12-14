@@ -1,47 +1,87 @@
 # TicTacToe
 
-Eine objektorientierte TicTacToe-Konsolenanwendung,
-entwickelt mit C# und .NET.
+A C# Tic-Tac-Toe learning project featuring both a console application and a Windows Presentation Foundation (WPF) desktop interface. Both applications use the same game logic from a shared class library.
 
-## Funktionen
+## Features
 
-- Drei Spielmodi:
-  - Spieler gegen Spieler
-  - Spieler gegen KI
-  - KI gegen KI
-- Drei KI-Schwierigkeitsgrade (Leicht, Mittel, Schwer)
-- KI-Strategien zur Gewinn- und Gabelerkennung
-- Dynamische, quadratische Spielfeldgröße (mindestens 3x3)
-- Frei wählbare Spielzeichen
-- Automatische Erkennung von Sieg und Unentschieden
-- Eingabevalidierung
-- Spielstände als JSON speichern und fortsetzen
-- Automatisches Speichern nach jedem Spielzug
-- Spielzugzählung
-- KI-Statistik mit 100 simulierten Partien
-- Vergleich der KI-Schwierigkeitsgrade
+### WPF desktop application
+- Player vs. Player and Player vs. AI
+- Three AI difficulty levels: Easy, Medium, Hard
+- Turn indicator, win/draw notifications, and a **New Game** button
+- Color-coded X and O, with a simple, rounded board design
+- Fixed 3×3 board
 
-## Projektstruktur
+### Console application
+- Player vs. AI, Player vs. Player, and AI vs. AI
+- Configurable board size (minimum 3×3) and player symbols
+- Three AI difficulty levels, including tactical move selection
+- Save and resume games using JSON
+- AI statistics based on 100 simulated games
 
-- Program.cs: Einstiegspunkt der Anwendung
-- Menu.cs: Menüführung und Spielmodusauswahl
-- Game.cs: Spielablauf und Spielfeldverwaltung
-- GameRules.cs: Siegprüfung
-- AI.cs: KI-Strategien und Spielzugberechnung
-- GameState.cs: Datenmodell für gespeicherte Spielstände
-- GameResult.cs: Ergebnis einer Partie
-- GameStatistics.cs: KI-Simulation und statistische Auswertung
+## Project structure
 
-## Anwendung starten
-
-Das Projekt kann über das Terminal gestartet werden:
-
-```bash
-dotnet run
+```text
+TicTacToe/
+├── TicTacToe.slnx
+└── src/
+    ├── TicTacToe.Core/       # Shared rules, game state, AI, validation, statistics
+    ├── TicTacToe.Console/    # Console menus and input/output
+    └── TicTacToe.WPF/        # Windows desktop UI (XAML)
 ```
 
-## Entwicklungsstand
+The `TicTacToe.Core` project contains the reusable game logic. The console and WPF projects provide separate user interfaces without duplicating the rules.
 
-- v1.0: Initialversion mit drei Spielmodi und zufälliger KI
-- v2.0: Erweiterte KI, dynamisches Spielfeld und Spielstandverwaltung
-- v3.0: Spielzugzählung, KI-Statistiken und Codeverbesserungen
+## Requirements
+
+- **.NET 11 SDK** to build the current solution
+- **Windows** to run the WPF application
+- Visual Studio with .NET desktop development support is recommended for WPF development
+
+## Getting started
+
+Clone the repository and enter the project directory:
+
+```powershell
+git clone https://github.com/everglade3223/TicTacToe.git
+cd TicTacToe
+```
+
+Build the solution:
+
+```powershell
+dotnet build
+```
+
+Run the WPF application (Windows only):
+
+```powershell
+dotnet run --project src/TicTacToe.WPF
+```
+
+Or run the console application:
+
+```powershell
+dotnet run --project src/TicTacToe.Console
+```
+
+## Design notes
+
+- `Game` manages moves, turns, and game-over state.
+- `AI` selects computer moves according to difficulty.
+- `GameRules` checks winning lines.
+- `GameState` and `GameStateValidator` support console save/resume.
+- `GameStatistics` and `SimulationResult` aggregate AI simulation results.
+- WPF uses the public game methods and read-only properties to update its board.
+
+## Versions
+
+- **v3.0:** Console game with multiple modes, configurable board, JSON saves, and AI statistics.
+- **v4.0:** Refactored solution with shared Core, console frontend, and a new WPF desktop interface.
+
+## Screenshots
+
+Screenshots of the WPF interface can be added here later.
+
+## About
+
+This project was developed as a hands-on C# learning exercise, focusing on object-oriented programming, reusable application logic, Git version control, and desktop UI development.
