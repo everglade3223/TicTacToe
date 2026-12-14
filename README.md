@@ -14,9 +14,17 @@ A C# Tic-Tac-Toe learning project featuring both a console application and a Win
 ### Console application
 - Player vs. AI, Player vs. Player, and AI vs. AI
 - Configurable board size (minimum 3×3) and player symbols
-- Three AI difficulty levels, including tactical move selection
+- Three AI difficulty levels, including tactical move selection (see below)
 - Save and resume games using JSON
 - AI statistics based on 100 simulated games
+
+## AI difficulty levels
+
+- **Easy:** Selects a random available field.
+- **Medium:** Looks for immediate winning moves before choosing another available move.
+- **Hard:** Adds defensive decisions, including blocking immediate wins and detecting or preventing fork opportunities (multiple simultaneous threats).
+
+The AI is rule-based rather than machine-learning-based. Its hardest level is not claimed to be unbeatable.
 
 ## Project structure
 
@@ -34,7 +42,7 @@ The `TicTacToe.Core` project contains the reusable game logic. The console and W
 ## Requirements
 
 - **.NET 11 SDK** to build the current solution
-- **Windows** to run the WPF application
+- **Windows** to run the WPF application (the console frontend is not WPF-dependent)
 - Visual Studio with .NET desktop development support is recommended for WPF development
 
 ## Getting started
@@ -80,7 +88,13 @@ dotnet run --project src/TicTacToe.Console
 
 ## Screenshots
 
-Screenshots of the WPF interface can be added here later.
+### Main window
+
+![WPF main window](docs/screenshots/wpf-main.png)
+
+### Player vs. AI
+
+![Player vs. AI gameplay](docs/screenshots/wpf-gameplay.png)
 
 ## About
 
