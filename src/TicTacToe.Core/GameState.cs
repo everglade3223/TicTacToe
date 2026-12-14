@@ -1,6 +1,9 @@
 namespace TicTacToe;
 
-class GameState
+/// <summary>
+/// Serialisierbarer Zustand zum Speichern und Fortsetzen einer Partie.
+/// </summary>
+public class GameState
 {
     public int GameMode{ get; set; }
 

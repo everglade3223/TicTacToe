@@ -1,6 +1,9 @@
 namespace TicTacToe;
 
-class GameResult
+/// <summary>
+/// Beschreibt das Ergebnis einer einzelnen Partie.
+/// </summary>
+public class GameResult
 {
     public char Player1Symbol{ get; set; }
 
